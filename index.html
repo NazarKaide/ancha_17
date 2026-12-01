@@ -35,16 +35,14 @@
         }
 
         body {
-            background-color: var(--bg);
+            background-color: #000000;
             color: var(--text-main);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
             padding: clamp(40px, 8vw, 90px) var(--container-padding);
             min-height: 100vh;
-            background-image: 
-                radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.15), transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.1), transparent 50%);
+            background-image: none;
             background-attachment: fixed;
             position: relative;
         }
@@ -60,12 +58,40 @@
             z-index: 0;
         }
 
+        #photo-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .floating-photo {
+            position: absolute;
+            display: block;
+            width: var(--photo-width);
+            height: var(--photo-height);
+            object-fit: cover;
+            opacity: 0;
+            border-radius: 5px;
+            box-shadow: 0 12px 55px rgba(0,0,0,.65);
+            filter: saturate(.88) brightness(.82);
+            transform: translate(-50%, -50%) scale(.96) rotate(var(--rotation));
+            transition: opacity 2.4s ease, transform 4s cubic-bezier(.2,.7,.2,1);
+            will-change: opacity, transform;
+        }
+
+        .floating-photo.visible {
+            opacity: var(--photo-opacity);
+            transform: translate(-50%, -50%) scale(1) rotate(var(--rotation));
+        }
+
         .container {
             max-width: 960px;
             margin: 0 auto;
             width: 100%;
             position: relative;
-            z-index: 1;
+            z-index: 2;
         }
 
         /* Header */
@@ -397,6 +423,10 @@
 
         .modal-close:hover { color: #ffffff; }
 
+        @media (max-width: 650px) {
+            .floating-photo { max-width: 58vw; max-height: 48vh; }
+        }
+
         @media (max-width: 840px) {
             .gallery-grid { grid-template-columns: repeat(3, 1fr); }
             .photo-card.tall { grid-row: span 1; aspect-ratio: 3/4; }
@@ -422,6 +452,7 @@
 
     <!-- Фоновий Canvas з партіклами -->
     <canvas id="particles-canvas"></canvas>
+    <main id="photo-layer" aria-label="Фотографії, що з'являються на фоні"></main>
 
     <div class="container">
         <!-- Header -->
@@ -469,55 +500,6 @@
             </button>
         </section>
 
-        <!-- Gallery -->
-        <section>
-            <div class="section-header">
-                <div class="section-title">Наші Спогади</div>
-            </div>
-
-            <div class="gallery-grid">
-                <div class="photo-card tall" onclick="openModal(this)">
-                    <img src="css/0.jpg" alt="Спогад 0">
-                </div>
-                <div class="photo-card square" onclick="openModal(this)">
-                    <img src="css/1.jpg" alt="Спогад 1">
-                </div>
-                <div class="photo-card portrait" onclick="openModal(this)">
-                    <img src="css/2.jpg" alt="Спогад 2">
-                </div>
-                <div class="photo-card portrait" onclick="openModal(this)">
-                    <img src="css/3.jpg" alt="Спогад 3">
-                </div>
-                <div class="photo-card square" onclick="openModal(this)">
-                    <img src="css/4.jpg" alt="Спогад 4">
-                </div>
-                <div class="photo-card portrait" onclick="openModal(this)">
-                    <img src="css/5.jpg" alt="Спогад 5">
-                </div>
-                <div class="photo-card tall" onclick="openModal(this)">
-                    <img src="css/6.jpg" alt="Спогад 6">
-                </div>
-                <div class="photo-card square" onclick="openModal(this)">
-                    <img src="css/7.jpg" alt="Спогад 7">
-                </div>
-                <div class="photo-card portrait" onclick="openModal(this)">
-                    <img src="css/8.jpg" alt="Спогад 8">
-                </div>
-                <div class="photo-card portrait" onclick="openModal(this)">
-                    <img src="css/9.jpg" alt="Спогад 9">
-                </div>
-                <div class="photo-card square" onclick="openModal(this)">
-                    <img src="css/12.jpg" alt="Спогад 12">
-                </div>
-                <div class="photo-card portrait" onclick="openModal(this)">
-                    <img src="css/11.jpg" alt="Спогад 11">
-                </div>
-                <div class="photo-card portrait" onclick="openModal(this)">
-                    <img src="css/13.jpg" alt="Спогад 13">
-                </div>
-            </div>
-        </section>
-
         <!-- Note Section -->
         <div class="wishes-card">
             <h2>Для тебе, Анча 💌</h2>
@@ -530,95 +512,100 @@
         </div>
     </div>
 
-    <!-- Modal -->
-    <div class="modal" id="modal" onclick="closeModal()">
-        <div class="modal-container" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal()" aria-label="Закрити">&times;</button>
-            <img id="modal-img" src="" alt="Enlarged moment">
-        </div>
-    </div>
-
     <script>
-        // --- АНІМАЦІЯ ПАРТІКЛІВ (Background Particle System) ---
+        // Зоряні частинки на чорному фоні
         const canvas = document.getElementById('particles-canvas');
         const ctx = canvas.getContext('2d');
-        let particles = [];
-        const particleCount = 60;
+        let width = 0, height = 0, particles = [];
+
+        function random(min, max) { return Math.random() * (max - min) + min; }
 
         function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const count = Math.min(220, Math.max(90, Math.floor(width * height / 6000)));
+            particles = Array.from({ length: count }, () => ({
+                x: Math.random() * width, y: Math.random() * height,
+                radius: random(.35, 1.6), alpha: random(.25, .9),
+                phase: random(0, Math.PI * 2), speed: random(.004, .018),
+                dx: random(-.08, .08), dy: random(-.08, .08)
+            }));
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+            for (const p of particles) {
+                p.phase += p.speed; p.x += p.dx; p.y += p.dy;
+                if (p.x < 0) p.x = width; if (p.x > width) p.x = 0;
+                if (p.y < 0) p.y = height; if (p.y > height) p.y = 0;
+                const alpha = p.alpha * (.35 + .65 * (.5 + .5 * Math.sin(p.phase)));
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,255,255,${alpha})`; ctx.fill();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        // Фотографії з початкового сайту — тепер вони з'являються на фоні.
+        const PHOTO_FILES = [
+            'css/0.jpg', 'css/1.jpg', 'css/2.jpg', 'css/3.jpg', 'css/4.jpg',
+            'css/5.jpg', 'css/6.jpg', 'css/7.jpg', 'css/8.jpg', 'css/9.jpg',
+            'css/12.jpg', 'css/11.jpg', 'css/13.jpg'
+        ];
+        const photoLayer = document.getElementById('photo-layer');
+        const shuffledPhotos = [...PHOTO_FILES].sort(() => Math.random() - .5);
+        let photoIndex = 0;
+        let activePhotos = [];
+
+        function nextPhotoFile() {
+            const file = shuffledPhotos[photoIndex % shuffledPhotos.length];
+            photoIndex++;
+            if (photoIndex % shuffledPhotos.length === 0) shuffledPhotos.sort(() => Math.random() - .5);
+            return file;
+        }
+
+        function createFloatingPhoto() {
+            const img = new Image();
+            img.className = 'floating-photo';
+            img.alt = '';
+            img.draggable = false;
+            img.src = nextPhotoFile();
+            img.onload = () => {
+                const mobile = window.innerWidth < 650;
+                const w = mobile ? random(30, 48) : random(15, 27);
+                const ratio = img.naturalWidth / img.naturalHeight || 1;
+                img.style.setProperty('--photo-width', `${w}vw`);
+                img.style.setProperty('--photo-height', `${w / ratio}vw`);
+                img.style.setProperty('--photo-opacity', random(.30, .52).toFixed(2));
+                img.style.setProperty('--rotation', `${random(-8, 8).toFixed(1)}deg`);
+                img.style.left = `${random(mobile ? 20 : 12, mobile ? 80 : 88)}%`;
+                img.style.top = `${random(15, 85)}%`;
+                photoLayer.appendChild(img);
+                requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('visible')));
+                activePhotos.push(img);
+                window.setTimeout(() => {
+                    img.classList.remove('visible');
+                    window.setTimeout(() => {
+                        activePhotos = activePhotos.filter(item => item !== img);
+                        img.remove();
+                    }, 2550);
+                }, random(4000, 7000));
+            };
+            img.onerror = () => console.warn('Не вдалося завантажити фото:', img.src);
+        }
+
+        function spawnPhoto() {
+            if (activePhotos.length < 4) createFloatingPhoto();
+            window.setTimeout(spawnPhoto, random(1100, 1900));
         }
 
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
-
-        class Particle {
-            constructor() {
-                this.reset();
-            }
-
-            reset() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 2.5 + 0.8;
-                this.speedY = -(Math.random() * 0.4 + 0.1);
-                this.speedX = (Math.random() - 0.5) * 0.3;
-                this.alpha = Math.random() * 0.6 + 0.2;
-                this.pulseSpeed = Math.random() * 0.01 + 0.005;
-                this.isHeart = Math.random() < 0.2; // 20% частинок у формі сердечка
-            }
-
-            update() {
-                this.y += this.speedY;
-                this.x += this.speedX;
-
-                this.alpha += Math.sin(Date.now() * this.pulseSpeed) * 0.005;
-
-                if (this.y < -10 || this.x < -10 || this.x > canvas.width + 10) {
-                    this.reset();
-                    this.y = canvas.height + 10;
-                }
-            }
-
-            draw() {
-                ctx.save();
-                ctx.globalAlpha = Math.max(0.1, Math.min(1, this.alpha));
-                ctx.fillStyle = this.isHeart ? '#f43f5e' : '#fbbf24';
-
-                if (this.isHeart) {
-                    ctx.beginPath();
-                    const topCurveHeight = this.size * 0.3;
-                    ctx.moveTo(this.x, this.y + topCurveHeight);
-                    ctx.bezierCurveTo(this.x, this.y, this.x - this.size, this.y, this.x - this.size, this.y + topCurveHeight);
-                    ctx.bezierCurveTo(this.x - this.size, this.y + (this.size * 2) / 2, this.x, this.y + (this.size * 2), this.x, this.y + (this.size * 2));
-                    ctx.bezierCurveTo(this.x, this.y + (this.size * 2), this.x + this.size, this.y + (this.size * 2) / 2, this.x + this.size, this.y + topCurveHeight);
-                    ctx.bezierCurveTo(this.x + this.size, this.y, this.x, this.y, this.x, this.y + topCurveHeight);
-                    ctx.fill();
-                } else {
-                    ctx.beginPath();
-                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                ctx.restore();
-            }
-        }
-
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
-        }
-
-        function animateParticles() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            particles.forEach(p => {
-                p.update();
-                p.draw();
-            });
-            requestAnimationFrame(animateParticles);
-        }
         animateParticles();
-
+        spawnPhoto();
 
         // --- ОСНОВНА ЛОГІКА САЙТУ ---
         const CONFIG = {
@@ -687,7 +674,7 @@
                 displayElem.style.opacity = '1';
                 displayElem.style.transform = 'scale(1)';
                 
-                confetti({
+                if (typeof confetti === 'function') confetti({
                     particleCount: 25,
                     spread: 40,
                     origin: { y: 0.7 },
@@ -697,33 +684,13 @@
         }
 
         function celebrate() {
-            confetti({
+            if (typeof confetti === 'function') confetti({
                 particleCount: 100,
                 spread: 70,
                 origin: { y: 0.8 },
                 colors: ['#3b82f6', '#f43f5e', '#ffffff', '#fbbf24']
             });
         }
-
-        function openModal(card) {
-            const img = card.querySelector('img');
-            if (img) {
-                document.getElementById('modal-img').src = img.src;
-                const modal = document.getElementById('modal');
-                modal.classList.add('active');
-                document.body.style.overflow = 'hidden';
-            }
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('modal');
-            modal.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeModal();
-        });
     </script>
 </body>
 </html>

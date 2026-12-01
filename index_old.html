@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Для Анчи ❤️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg: #0b0d14;
+            --card-bg: rgba(20, 26, 40, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-pink: #f43f5e;
+            --accent-gold: #fbbf24;
+            --accent-blue: #3b82f6;
+            --accent-glow: rgba(244, 63, 94, 0.25);
+            --border: rgba(255, 255, 255, 0.1);
+            --container-padding: clamp(16px, 4vw, 32px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            padding: clamp(40px, 8vw, 90px) var(--container-padding);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.15), transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.1), transparent 50%);
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        /* Canvas для партіклів */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: clamp(30px, 6vw, 60px);
+        }
+
+        .tag {
+            font-size: clamp(0.7rem, 2vw, 0.8rem);
+            text-transform: uppercase;
+            letter-spacing: 0.35em;
+            color: var(--accent-pink);
+            margin-bottom: clamp(10px, 2vw, 16px);
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 600;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: clamp(14px, 3vw, 24px);
+            background: linear-gradient(180deg, #ffffff 0%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+            font-weight: 300;
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 0 8px;
+        }
+
+        /* Timer Section */
+        .timer-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: clamp(12px, 2vw, 20px);
+            padding: clamp(20px, 4vw, 30px);
+            text-align: center;
+            backdrop-filter: blur(12px);
+            margin-bottom: clamp(40px, 8vw, 70px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .timer-title {
+            font-size: clamp(0.85rem, 2vw, 1rem);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 16px;
+        }
+
+        .timer-grid {
+            display: flex;
+            justify-content: center;
+            gap: clamp(12px, 3vw, 30px);
+        }
+
+        .timer-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .timer-val {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 600;
+            color: var(--accent-gold);
+            line-height: 1;
+        }
+
+        .timer-lbl {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Generator Section */
+        .generator-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: clamp(16px, 3vw, 24px);
+            padding: clamp(30px, 6vw, 50px) clamp(16px, 4vw, 32px);
+            text-align: center;
+            backdrop-filter: blur(12px);
+            margin-bottom: clamp(50px, 10vw, 90px);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        .generator-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            margin-bottom: 8px;
+        }
+
+        .generator-subtitle {
+            color: var(--text-muted);
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            margin-bottom: 28px;
+        }
+
+        .card-display {
+            min-height: 140px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed rgba(244, 63, 94, 0.4);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .reason-text {
+            font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+            font-weight: 400;
+            color: #ffffff;
+            line-height: 1.5;
+        }
+
+        .btn-generator {
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+            color: #ffffff;
+            border: none;
+            padding: clamp(12px, 2.5vw, 16px) clamp(28px, 5vw, 40px);
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 40px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(244, 63, 94, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-generator:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(244, 63, 94, 0.6);
+        }
+
+        .btn-generator:active {
+            transform: translateY(0);
+        }
+
+        /* Gallery Grid */
+        .section-header {
+            margin-bottom: clamp(20px, 4vw, 32px);
+            text-align: center;
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(1.6rem, 4vw, 2.2rem);
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(10px, 2.5vw, 20px);
+            margin-bottom: clamp(50px, 10vw, 90px);
+        }
+
+        .photo-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: clamp(8px, 1.5vw, 12px);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+            backdrop-filter: blur(10px);
+            width: 100%;
+        }
+
+        .photo-card.tall { grid-row: span 2; aspect-ratio: 1/2; }
+        .photo-card.square { aspect-ratio: 1/1; }
+        .photo-card.portrait { aspect-ratio: 3/4; }
+
+        @media (hover: hover) {
+            .photo-card:hover {
+                border-color: rgba(244, 63, 94, 0.5);
+                box-shadow: 0 10px 30px -10px var(--accent-glow);
+                transform: translateY(-4px);
+            }
+            .photo-card:hover img {
+                transform: scale(1.05);
+                filter: brightness(1) contrast(1);
+            }
+        }
+
+        .photo-card:active { transform: scale(0.98); }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.88) contrast(1.02);
+            transition: transform 0.5s ease, filter 0.5s ease;
+            display: block;
+        }
+
+        /* Wishes Card */
+        .wishes-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: clamp(12px, 2vw, 20px);
+            padding: clamp(28px, 6vw, 56px) clamp(16px, 5vw, 40px);
+            text-align: center;
+            backdrop-filter: blur(12px);
+            position: relative;
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5);
+            width: 100%;
+        }
+
+        .wishes-card h2 {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 600;
+            margin-bottom: clamp(10px, 2vw, 16px);
+            color: #ffffff;
+        }
+
+        .wishes-card p {
+            color: var(--text-muted);
+            font-weight: 300;
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
+            max-width: 540px;
+            margin: 0 auto clamp(24px, 5vw, 36px);
+        }
+
+        .btn-celebrate {
+            background: rgba(59, 130, 246, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            padding: clamp(12px, 2.5vw, 16px) clamp(24px, 5vw, 36px);
+            font-size: clamp(0.75rem, 2vw, 0.85rem);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 40px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        @media (hover: hover) {
+            .btn-celebrate:hover {
+                background: var(--accent-blue);
+                border-color: var(--accent-blue);
+                box-shadow: 0 0 25px rgba(59, 130, 246, 0.4);
+                transform: translateY(-2px);
+            }
+        }
+
+        .btn-celebrate:active {
+            transform: translateY(0) scale(0.97);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 9, 14, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: clamp(12px, 3vw, 24px);
+            backdrop-filter: blur(12px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-container {
+            position: relative;
+            max-width: 90vw;
+            max-height: 85vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal img {
+            max-width: 100%;
+            max-height: 85vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: var(--text-muted);
+            font-size: 1.8rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+            padding: 8px;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover { color: #ffffff; }
+
+        @media (max-width: 840px) {
+            .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+            .photo-card.tall { grid-row: span 1; aspect-ratio: 3/4; }
+        }
+
+        @media (max-width: 520px) {
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .photo-card.tall, .photo-card.square, .photo-card.portrait {
+                grid-row: span 1;
+                aspect-ratio: 3/4;
+            }
+            .modal-close {
+                top: -36px;
+                right: -4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фоновий Canvas з партіклами -->
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <span class="tag">Спеціально для тебе</span>
+            <h1>Для Анчи ❤️</h1>
+            <p>Цей невеличкий сайт — просто нагадування про те, як сильно я тебе люблю і як дорожу кожним моментом разом.</p>
+        </header>
+
+        <!-- Counter Section -->
+        <div class="timer-card">
+            <div class="timer-title">Ми разом уже</div>
+            <div class="timer-grid">
+                <div class="timer-item">
+                    <span class="timer-val" id="counter-days">0</span>
+                    <span class="timer-lbl">днів</span>
+                </div>
+                <div class="timer-item">
+                    <span class="timer-val" id="counter-hours">0</span>
+                    <span class="timer-lbl">годин</span>
+                </div>
+                <div class="timer-item">
+                    <span class="timer-val" id="counter-minutes">0</span>
+                    <span class="timer-lbl">хвилин</span>
+                </div>
+                <div class="timer-item">
+                    <span class="timer-val" id="counter-seconds">0</span>
+                    <span class="timer-lbl">секунд</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generator Section -->
+        <section class="generator-section">
+            <h2 class="generator-title">Чому ти найкраща? ✨</h2>
+            <p class="generator-subtitle">Натисни на кнопку нижче, щоб дізнатися один із приводів моєї любові до тебе!</p>
+            
+            <div class="card-display" id="card-display">
+                <p class="reason-text" id="reason-text">Натисни кнопку нижче 👇</p>
+            </div>
+
+            <button class="btn-generator" onclick="generateReason()">
+                <span>Згенерувати причину</span>
+                <span>💖</span>
+            </button>
+        </section>
+
+        <!-- Gallery -->
+        <section>
+            <div class="section-header">
+                <div class="section-title">Наші Спогади</div>
+            </div>
+
+            <div class="gallery-grid">
+                <div class="photo-card tall" onclick="openModal(this)">
+                    <img src="css/0.jpg" alt="Спогад 0">
+                </div>
+                <div class="photo-card square" onclick="openModal(this)">
+                    <img src="css/1.jpg" alt="Спогад 1">
+                </div>
+                <div class="photo-card portrait" onclick="openModal(this)">
+                    <img src="css/2.jpg" alt="Спогад 2">
+                </div>
+                <div class="photo-card portrait" onclick="openModal(this)">
+                    <img src="css/3.jpg" alt="Спогад 3">
+                </div>
+                <div class="photo-card square" onclick="openModal(this)">
+                    <img src="css/4.jpg" alt="Спогад 4">
+                </div>
+                <div class="photo-card portrait" onclick="openModal(this)">
+                    <img src="css/5.jpg" alt="Спогад 5">
+                </div>
+                <div class="photo-card tall" onclick="openModal(this)">
+                    <img src="css/6.jpg" alt="Спогад 6">
+                </div>
+                <div class="photo-card square" onclick="openModal(this)">
+                    <img src="css/7.jpg" alt="Спогад 7">
+                </div>
+                <div class="photo-card portrait" onclick="openModal(this)">
+                    <img src="css/8.jpg" alt="Спогад 8">
+                </div>
+                <div class="photo-card portrait" onclick="openModal(this)">
+                    <img src="css/9.jpg" alt="Спогад 9">
+                </div>
+                <div class="photo-card square" onclick="openModal(this)">
+                    <img src="css/12.jpg" alt="Спогад 12">
+                </div>
+                <div class="photo-card portrait" onclick="openModal(this)">
+                    <img src="css/11.jpg" alt="Спогад 11">
+                </div>
+                <div class="photo-card portrait" onclick="openModal(this)">
+                    <img src="css/13.jpg" alt="Спогад 13">
+                </div>
+            </div>
+        </section>
+
+        <!-- Note Section -->
+        <div class="wishes-card">
+            <h2>Для тебе, Анча 💌</h2>
+            <p>Дякую за твоє неймовірне відчуття гумору, підтримку та за всі моменти, які ми ділимо разом. Залишайся такою ж справжньою, яскравою та особливою!</p>
+            <button class="btn-celebrate" onclick="celebrate()">
+                <span>Святковий салют</span>
+                <span>✨</span>
+            </button>
+            <a href="index1.html" class="btn-celebrate">Далі →</a>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal" onclick="closeModal()">
+        <div class="modal-container" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()" aria-label="Закрити">&times;</button>
+            <img id="modal-img" src="" alt="Enlarged moment">
+        </div>
+    </div>
+
+    <script>
+        // --- АНІМАЦІЯ ПАРТІКЛІВ (Background Particle System) ---
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const particleCount = 60;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2.5 + 0.8;
+                this.speedY = -(Math.random() * 0.4 + 0.1);
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.alpha = Math.random() * 0.6 + 0.2;
+                this.pulseSpeed = Math.random() * 0.01 + 0.005;
+                this.isHeart = Math.random() < 0.2; // 20% частинок у формі сердечка
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+
+                this.alpha += Math.sin(Date.now() * this.pulseSpeed) * 0.005;
+
+                if (this.y < -10 || this.x < -10 || this.x > canvas.width + 10) {
+                    this.reset();
+                    this.y = canvas.height + 10;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0.1, Math.min(1, this.alpha));
+                ctx.fillStyle = this.isHeart ? '#f43f5e' : '#fbbf24';
+
+                if (this.isHeart) {
+                    ctx.beginPath();
+                    const topCurveHeight = this.size * 0.3;
+                    ctx.moveTo(this.x, this.y + topCurveHeight);
+                    ctx.bezierCurveTo(this.x, this.y, this.x - this.size, this.y, this.x - this.size, this.y + topCurveHeight);
+                    ctx.bezierCurveTo(this.x - this.size, this.y + (this.size * 2) / 2, this.x, this.y + (this.size * 2), this.x, this.y + (this.size * 2));
+                    ctx.bezierCurveTo(this.x, this.y + (this.size * 2), this.x + this.size, this.y + (this.size * 2) / 2, this.x + this.size, this.y + topCurveHeight);
+                    ctx.bezierCurveTo(this.x + this.size, this.y, this.x, this.y, this.x, this.y + topCurveHeight);
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+
+        // --- ОСНОВНА ЛОГІКА САЙТУ ---
+        const CONFIG = {
+            relationshipStartDate: "2026-10-18"
+        };
+
+        const REASONS = [
+            "Твоя посмішка здатна підняти настрій у найпохмуріший день.",
+            "За твоє неймовірне відчуття гумору і за те, як ми сміємося разом.",
+            "За твою підтримку у будь-якій ситуації.",
+            "Твоя щирість і справжність роблять тебе унікальною.",
+            "Те, як ти піклуєшся про близьких, надихає.",
+            "З тобою навіть звичайний вечір перетворюється на особливу подію.",
+            "Твоє сяйво в очах, коли ти розповідаєш про те, що любиш.",
+            "За твій смак у всьому — від музики до деталей навколо.",
+            "Ти робиш мій світ набагато теплішим і затишнішим.",
+            "За кожну спільну прогулянку та кожну розмову до пізньої ночі.",
+            "Ти вмієш дивувати та дарувати справжні щирі емоції.",
+            "Просто за те, що ти є!"
+        ];
+
+        function updateLoveCounter() {
+            const startDate = new Date(CONFIG.relationshipStartDate);
+            const now = new Date();
+            const diff = now - startDate;
+
+            if (diff < 0) {
+                document.getElementById('counter-days').textContent = '0';
+                document.getElementById('counter-hours').textContent = '0';
+                document.getElementById('counter-minutes').textContent = '0';
+                document.getElementById('counter-seconds').textContent = '0';
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('counter-days').textContent = days;
+            document.getElementById('counter-hours').textContent = hours;
+            document.getElementById('counter-minutes').textContent = minutes;
+            document.getElementById('counter-seconds').textContent = seconds;
+        }
+
+        setInterval(updateLoveCounter, 1000);
+        updateLoveCounter();
+
+        let lastIndex = -1;
+        function generateReason() {
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * REASONS.length);
+            } while (randomIndex === lastIndex && REASONS.length > 1);
+            
+            lastIndex = randomIndex;
+
+            const textElem = document.getElementById('reason-text');
+            const displayElem = document.getElementById('card-display');
+
+            displayElem.style.opacity = '0';
+            displayElem.style.transform = 'scale(0.95)';
+
+            setTimeout(() => {
+                textElem.textContent = REASONS[randomIndex];
+                displayElem.style.opacity = '1';
+                displayElem.style.transform = 'scale(1)';
+                
+                confetti({
+                    particleCount: 25,
+                    spread: 40,
+                    origin: { y: 0.7 },
+                    colors: ['#f43f5e', '#fbbf24', '#ffffff']
+                });
+            }, 200);
+        }
+
+        function celebrate() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.8 },
+                colors: ['#3b82f6', '#f43f5e', '#ffffff', '#fbbf24']
+            });
+        }
+
+        function openModal(card) {
+            const img = card.querySelector('img');
+            if (img) {
+                document.getElementById('modal-img').src = img.src;
+                const modal = document.getElementById('modal');
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
