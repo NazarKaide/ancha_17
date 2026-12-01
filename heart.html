@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heart Animation ❤️</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    background: radial-gradient(circle, #251020, #09050d);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    padding: 20px;
+}
+
+h1 {
+    color: #ffb6d5;
+    font-size: clamp(20px, 5vw, 32px);
+    text-align: center;
+    letter-spacing: 2px;
+}
+
+.heart {
+    width: min(75vw, 380px);
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 0 12px #ff174d);
+}
+
+.heart-path {
+    fill: transparent;
+    stroke: #ff174d;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: draw 4s ease forwards;
+}
+
+.heart-fill {
+    fill: #ff174d;
+    opacity: 0;
+    animation: fillHeart 1.5s ease 3.5s forwards;
+}
+
+@keyframes draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes fillHeart {
+    to {
+        opacity: 0.25;
+    }
+}
+
+.pulse {
+    animation: pulse 1.3s ease-in-out infinite 5s;
+    transform-origin: center;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+p {
+    color: #ffb6d5;
+    font-size: clamp(14px, 3vw, 18px);
+    text-align: center;
+    opacity: 0;
+    animation: showText 2s ease 4s forwards;
+}
+
+@keyframes showText {
+    to {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 480px) {
+    .heart {
+        width: 85vw;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1> </h1>
+
+    <svg class="heart pulse"
+         viewBox="0 0 300 280"
+         xmlns="http://www.w3.org/2000/svg">
+
+        <path class="heart-fill"
+        d="M150 260
+        C120 230 20 160 20 85
+        C20 10 115 0 150 75
+        C185 0 280 10 280 85
+        C280 160 180 230 150 260 Z"/>
+
+        <path class="heart-path"
+        d="M150 260
+        C120 230 20 160 20 85
+        C20 10 115 0 150 75
+        C185 0 280 10 280 85
+        C280 160 180 230 150 260 Z"/>
+    </svg>
+
+    <p>❤️</p>
+</div>
+
+</body>
+</html>
