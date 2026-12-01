@@ -77,7 +77,7 @@
             box-shadow: 0 12px 55px rgba(0,0,0,.65);
             filter: saturate(.88) brightness(.82);
             transform: translate(-50%, -50%) scale(.96) rotate(var(--rotation));
-            transition: opacity 2.4s ease, transform 4s cubic-bezier(.2,.7,.2,1);
+            transition: opacity 1.05s ease, transform 2.2s cubic-bezier(.2,.7,.2,1);
             will-change: opacity, transform;
         }
 
@@ -446,6 +446,51 @@
                 right: -4px;
             }
         }
+        /* Компактний музичний плеєр */
+        .music-player {
+            position: fixed;
+            right: max(14px, env(safe-area-inset-right));
+            bottom: max(14px, env(safe-area-inset-bottom));
+            z-index: 9999;
+            width: min(390px, calc(100vw - 28px));
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 15px;
+            color: #fff;
+            background: rgba(15, 18, 29, .92);
+            border: 1px solid rgba(255,255,255,.16);
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(0,0,0,.45), 0 0 24px rgba(244,63,94,.12);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            font-family: 'Inter', sans-serif;
+        }
+        .music-cover {
+            flex: 0 0 43px; width: 43px; height: 43px;
+            display: grid; place-items: center; border-radius: 12px;
+            color: white; font-size: 25px;
+            background: linear-gradient(135deg, #f43f5e, #8b5cf6);
+        }
+        .music-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+        .music-label { color: #fda4af; font-size: 9px; font-weight: 700; letter-spacing: .18em; }
+        .music-track { overflow: hidden; color: #f8fafc; font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+        .music-progress-wrap { display: flex; align-items: center; gap: 7px; color: #94a3b8; font-size: 9px; font-variant-numeric: tabular-nums; }
+        #music-progress { width: 100%; min-width: 35px; height: 4px; accent-color: #f43f5e; cursor: pointer; }
+        .music-controls { display: flex; align-items: center; gap: 7px; }
+        .music-toggle, .music-volume {
+            display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px;
+            padding: 0; border: 1px solid rgba(255,255,255,.18); border-radius: 50%;
+            color: white; background: rgba(255,255,255,.09); cursor: pointer;
+            transition: background .2s ease, transform .2s ease;
+        }
+        .music-toggle { background: linear-gradient(135deg, #f43f5e, #e11d48); border: 0; font-size: 13px; }
+        .music-toggle:hover, .music-volume:hover { transform: scale(1.07); background-color: rgba(255,255,255,.2); }
+        @media (max-width: 480px) {
+            .music-player { gap: 9px; padding: 11px; }
+            .music-cover { width: 38px; height: 38px; flex-basis: 38px; }
+            .music-controls { gap: 5px; }
+        }
     </style>
 </head>
 <body>
@@ -510,6 +555,27 @@
             </button>
             <a href="index1.html" class="btn-celebrate">Далі →</a>
         </div>
+        <section class="music-player" id="music-player" aria-label="Музичний плеєр">
+            <div class="music-cover" aria-hidden="true">♫</div>
+            <div class="music-info">
+                <span class="music-label">zhanulka - Причина это ты</span>
+                <span class="music-track">Для особливих моментів ❤️</span>
+                <div class="music-progress-wrap">
+                    <span id="music-current">0:00</span>
+                    <input id="music-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Позиція відтворення">
+                    <span id="music-duration">0:00</span>
+                </div>
+            </div>
+            <div class="music-controls">
+                <button id="music-toggle" class="music-toggle" type="button" aria-label="Увімкнути музику">▶</button>
+                <button id="music-volume" class="music-volume" type="button" aria-label="Вимкнути звук">🔊</button>
+            </div>
+            <audio id="background-music" preload="metadata" loop>
+                <source src="css\zhanulka - Причина это ты.mp3" type="audio/mpeg">
+                Твій браузер не підтримує відтворення аудіо.
+            </audio>
+        </section>
+
     </div>
 
     <script>
@@ -591,15 +657,15 @@
                     window.setTimeout(() => {
                         activePhotos = activePhotos.filter(item => item !== img);
                         img.remove();
-                    }, 2550);
-                }, random(4000, 7000));
+                    }, 1150);
+                }, random(5000, 8000));
             };
             img.onerror = () => console.warn('Не вдалося завантажити фото:', img.src);
         }
 
         function spawnPhoto() {
-            if (activePhotos.length < 4) createFloatingPhoto();
-            window.setTimeout(spawnPhoto, random(1100, 1900));
+            if (activePhotos.length < 9) createFloatingPhoto();
+            window.setTimeout(spawnPhoto, random(350, 650));
         }
 
         window.addEventListener('resize', resizeCanvas);
@@ -691,6 +757,65 @@
                 colors: ['#3b82f6', '#f43f5e', '#ffffff', '#fbbf24']
             });
         }
+        // --- МУЗИЧНИЙ ПЛЕЄР ---
+        const music = document.getElementById("background-music");
+        const musicToggle = document.getElementById("music-toggle");
+        const musicVolume = document.getElementById("music-volume");
+        const musicProgress = document.getElementById("music-progress");
+        const musicCurrent = document.getElementById("music-current");
+        const musicDuration = document.getElementById("music-duration");
+
+        music.volume = 0.35;
+
+        function formatTime(seconds) {
+            if (!Number.isFinite(seconds)) return "0:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${String(secs).padStart(2, "0")}`;
+        }
+
+        function updatePlayButton() {
+            const playing = !music.paused;
+            musicToggle.textContent = playing ? "Ⅱ" : "▶";
+            musicToggle.setAttribute("aria-label", playing ? "Поставити на паузу" : "Увімкнути музику");
+        }
+
+        musicToggle.addEventListener("click", async () => {
+            if (music.paused) {
+                try {
+                    await music.play();
+                } catch (error) {
+                    musicToggle.textContent = "▶";
+                    console.warn("Не вдалося відтворити музику. Перевір файл music/song.mp3:", error);
+                }
+            } else {
+                music.pause();
+            }
+            updatePlayButton();
+        });
+
+        music.addEventListener("play", updatePlayButton);
+        music.addEventListener("pause", updatePlayButton);
+        music.addEventListener("loadedmetadata", () => {
+            musicDuration.textContent = formatTime(music.duration);
+        });
+        music.addEventListener("timeupdate", () => {
+            musicCurrent.textContent = formatTime(music.currentTime);
+            if (Number.isFinite(music.duration) && music.duration > 0) {
+                musicProgress.value = (music.currentTime / music.duration) * 100;
+            }
+        });
+        musicProgress.addEventListener("input", () => {
+            if (Number.isFinite(music.duration) && music.duration > 0) {
+                music.currentTime = (Number(musicProgress.value) / 100) * music.duration;
+            }
+        });
+        musicVolume.addEventListener("click", () => {
+            music.muted = !music.muted;
+            musicVolume.textContent = music.muted ? "🔇" : "🔊";
+            musicVolume.setAttribute("aria-label", music.muted ? "Увімкнути звук" : "Вимкнути звук");
+        });
+        updatePlayButton();
     </script>
 </body>
 </html>
